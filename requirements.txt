@@ -1,0 +1,7 @@
+BOT_TOKEN = "bot8323132422:AAGrkKUvTl8cTllEVuAc8zkKqXc4VKRBnoI"
+
+
+
+
+
+https://api.telegram.org/bot8323132422:AAGrkKUvTl8cTllEVuAc8zkKqXc4VKRBnoI/sendMessage?chat_id=1739726881&text=Telegram+browser+test+works
