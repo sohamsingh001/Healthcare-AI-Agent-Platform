@@ -1,6 +1,11 @@
-from agent.telegram_sender import send_telegram_message
+from agent.nlp_generator import generate_reminder_message
+from datetime import datetime
 
-send_telegram_message(
-    chat_id=1739726881,
-    message="✅ Telegram test message — if you see this, it works!"
-)
+dummy_patient = {
+    "full_name": "Soham Singh",
+    "doctor": "Dr. Mehta",
+    "disease": "Dental Checkup",
+    "next_appointment": datetime.now()
+}
+
+print(generate_reminder_message(dummy_patient))

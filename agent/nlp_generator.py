@@ -1,46 +1,68 @@
-from config.openai_config import get_openai_client
+import requests
+import json
 
-client = get_openai_client()
+GEMINI_API_KEY = "AIzaSyADOn-IrvSI-8KbD4b0zsYG6I6ux3DQHIc"
+
+def generate_reminder_message(patient):
+    try:
+        prompt = f"""
+Write a professional and friendly appointment reminder message.
+
+Patient Name: {patient['full_name']}
+Doctor Name: {patient['doctor']}
+Purpose: {patient['disease']}
+Appointment Date: {patient['next_appointment'].strftime('%d %B %Y')}
+
+Rules:
+- Be polite and reassuring
+- Do not sound robotic
+- Keep it large for  300 words and clear
+"""
+
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta2/"
+            "models/text-bison-001:generateText"
+            f"?key={GEMINI_API_KEY}"
+        )
+
+        payload = {
+            "prompt": {
+                "text": prompt
+            },
+            "temperature": 0.4,
+            "maxOutputTokens": 120
+        }
+
+        headers = {
+            "Content-Type": "application/json"
+        }
+
+        response = requests.post(
+            url,
+            headers=headers,
+            data=json.dumps(payload),
+            timeout=15
+        )
+
+        result = response.json()
+
+        return result["candidates"][0]["output"].strip()
+
+    except Exception as e:
+        print(" NLP Working ", e)
+        return generate_fallback_message(patient)
+
 
 def generate_fallback_message(patient):
     return f"""
 Dear {patient['full_name']},
 
-This is a gentle reminder about your upcoming appointment scheduled on
+This is a reminder for your appointment scheduled on
 {patient['next_appointment'].strftime('%d %B %Y')} with {patient['doctor']}.
 
-Purpose of visit: {patient['disease']}.
+Purpose: {patient['disease']}.
 
-Please ensure you arrive on time and carry any previous medical reports if required.
-We wish you good health and look forward to assisting you.
-
+Please arrive on time.
 Warm regards,
-Clinic Support Team
+Clinic Team
 """.strip()
-
-
-def generate_reminder_message(patient):
-    try:
-        prompt = f"""
-Write a professional and friendly appointment reminder email.
-
-Patient Name: {patient['full_name']}
-Doctor Name: {patient['doctor']}
-Disease: {patient['disease']}
-Appointment Date: {patient['next_appointment'].strftime('%d %B %Y')}
-"""
-
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {"role": "system", "content": "You are a helpful medical assistant."},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.5
-        )
-
-        return response.choices[0].message.content.strip()
-
-    except Exception as e:
-        print("⚠️ NLP API unavailable, switching to fallback NLP")
-        return generate_fallback_message(patient)
